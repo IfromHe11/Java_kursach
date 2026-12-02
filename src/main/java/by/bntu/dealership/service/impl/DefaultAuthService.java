@@ -20,16 +20,17 @@ public final class DefaultAuthService implements AuthService {
 
     @Override
     public Session login(String username, char[] password) {
+        char[] suppliedPassword = password == null ? new char[0] : password;
         try {
             User user = userDao.findByUsername(username == null ? "" : username.trim())
                     .filter(User::active)
                     .orElseThrow(() -> new AccessDeniedException("Неверный логин или пароль"));
-            if (!passwordHasher.matches(password, user.passwordHash(), user.passwordSalt())) {
+            if (!passwordHasher.matches(suppliedPassword, user.passwordHash(), user.passwordSalt())) {
                 throw new AccessDeniedException("Неверный логин или пароль");
             }
             return new Session(user.id(), user.username(), user.role());
         } finally {
-            Arrays.fill(password, '\0');
+            Arrays.fill(suppliedPassword, '\0');
         }
     }
 }
