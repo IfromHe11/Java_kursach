@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -20,19 +19,9 @@ public final class DatabaseInitializer {
     public void initialize() {
         try (Connection connection = connectionFactory.getConnection()) {
             executeScript(connection, "/db/schema.sql");
-            if (isEmpty(connection, "brands")) {
-                executeScript(connection, "/db/data.sql");
-            }
+            executeScript(connection, "/db/data.sql");
         } catch (SQLException e) {
             throw new DataAccessException("Не удалось инициализировать базу данных", e);
-        }
-    }
-
-    private boolean isEmpty(Connection connection, String table) throws SQLException {
-        try (Statement statement = connection.createStatement();
-             ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM " + table)) {
-            resultSet.next();
-            return resultSet.getLong(1) == 0;
         }
     }
 
